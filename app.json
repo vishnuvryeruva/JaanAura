@@ -58,7 +58,16 @@
           "NSHealthUpdateUsageDescription": "JaanAura saves your completed strength workouts to Apple Health so they count toward your Apple Watch rings."
         }
       ],
-      "react-native-health-connect"
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
