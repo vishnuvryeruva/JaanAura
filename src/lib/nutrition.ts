@@ -12,7 +12,7 @@ export const ACTIVITY_LEVELS: { id: ActivityLevel; label: string; description: s
 export const GOALS: { id: Goal; label: string; description: string }[] = [
   { id: 'fat_loss', label: 'Fat Loss', description: 'Lose fat steadily (~0.5–1% of body weight a week) while keeping muscle.' },
   { id: 'lean_toning', label: 'Lean Toning', description: 'Recomposition — build shape and strength at a gentle deficit.' },
-  { id: 'muscle_gain', label: 'Muscle Gain', description: 'Lean bulk with a small surplus to maximise strength and curves.' },
+  { id: 'muscle_gain', label: 'Muscle Gain', description: 'Lean bulk with a small surplus to maximise strength and muscle growth.' },
 ];
 
 export const DIETS: { id: Diet; label: string; description: string }[] = [

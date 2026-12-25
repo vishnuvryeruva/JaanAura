@@ -52,6 +52,18 @@ export default function RootLayout() {
           <Stack.Screen name="workout/[dayId]" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="profile" />
+          <Stack.Screen name="account" />
+          <Stack.Screen name="coach" />
+          <Stack.Screen
+            name="measure"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.75, 1],
+              sheetGrabberVisible: true,
+              sheetCornerRadius: 28,
+              contentStyle: { backgroundColor: colors.background },
+            }}
+          />
           <Stack.Screen name="food/add" options={{ presentation: 'modal' }} />
           <Stack.Screen name="food/custom" options={{ presentation: 'modal' }} />
           <Stack.Screen

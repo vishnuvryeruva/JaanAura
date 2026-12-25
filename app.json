@@ -8,9 +8,25 @@
     "scheme": "jaanaura",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "bundleIdentifier": "com.jaanaura.app",
+      "supportsTablet": true,
+      "usesAppleSignIn": true,
+      "icon": "./assets/expo.icon",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.jaanaura.app",
+      "permissions": [
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.WRITE_EXERCISE",
+        "android.permission.health.READ_HEART_RATE",
+        "android.permission.health.READ_RESTING_HEART_RATE",
+        "android.permission.health.READ_SLEEP"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#FAF8F5",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -35,11 +51,31 @@
             "backgroundColor": "#0F172A"
           }
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-apple-authentication",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "JaanAura reads your steps, sleep, heart rate, active calories, exercise minutes and stand hours from Apple Health to personalize your daily readiness and coaching.",
+          "NSHealthUpdateUsageDescription": "JaanAura saves your completed strength workouts to Apple Health so they count toward your Apple Watch rings."
+        }
+      ],
+      "react-native-health-connect"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "e5519271-ccdd-4d80-9cba-ee006ac2e1e8"
+      }
     }
   }
 }

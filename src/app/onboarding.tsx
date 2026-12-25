@@ -11,6 +11,7 @@ import { ActivityPicker, DietPicker, GoalPicker } from '@/components/ProfilePick
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
 import { Confetti } from '@/components/ui/Confetti';
 import { NumberStepper } from '@/components/ui/NumberStepper';
 import { Screen } from '@/components/ui/Screen';
@@ -21,10 +22,18 @@ import { WORKOUT_PLAN } from '@/data/workoutPlans';
 import { useTheme } from '@/hooks/useTheme';
 import { haptics } from '@/lib/haptics';
 import { calculateTargets } from '@/lib/nutrition';
-import type { ActivityLevel, Diet, Goal, Profile, Sex } from '@/lib/types';
+import type { ActivityLevel, Diet, FocusArea, Goal, InjuryArea, Profile, Sex, TrainingEquipment } from '@/lib/types';
 import { useFitnessStore } from '@/store/useFitnessStore';
 
-const STEP_COUNT = 6;
+const STEP_COUNT = 7;
+
+const INJURY_OPTIONS: { id: InjuryArea; label: string }[] = [
+  { id: 'knees', label: 'Knees' },
+  { id: 'lower_back', label: 'Lower back' },
+  { id: 'shoulders', label: 'Shoulders' },
+  { id: 'wrists', label: 'Wrists' },
+  { id: 'neck', label: 'Neck' },
+];
 
 function defaultGoalWeight(goal: Goal, weight: number): number {
   const target = goal === 'fat_loss' ? weight * 0.92 : goal === 'muscle_gain' ? weight * 1.05 : weight;
@@ -49,7 +58,14 @@ export default function OnboardingScreen() {
   const [goalWeight, setGoalWeight] = useState(defaultGoalWeight('fat_loss', 60));
   const [goalWeightTouched, setGoalWeightTouched] = useState(false);
   const [activity, setActivity] = useState<ActivityLevel>('light');
+  const [equipment, setEquipment] = useState<TrainingEquipment>('gym');
+  const [daysPerWeek, setDaysPerWeek] = useState<3 | 4>(4);
+  const [focusArea, setFocusArea] = useState<FocusArea>('balanced');
+  const [injuries, setInjuries] = useState<InjuryArea[]>([]);
   const [confettiKey, setConfettiKey] = useState(0);
+
+  const toggleInjury = (area: InjuryArea) =>
+    setInjuries((prev) => (prev.includes(area) ? prev.filter((a) => a !== area) : [...prev, area]));
 
   useEffect(() => {
     if (!settings.birthdayMode) return;
@@ -71,6 +87,10 @@ export default function OnboardingScreen() {
     activityLevel: activity,
     goal,
     diet,
+    equipment,
+    daysPerWeek,
+    focusArea,
+    injuries,
     createdAt: '',
   };
 
@@ -91,6 +111,10 @@ export default function OnboardingScreen() {
       activityLevel: activity,
       goal,
       diet,
+      equipment,
+      daysPerWeek,
+      focusArea,
+      injuries,
     });
   };
 
@@ -243,7 +267,66 @@ export default function OnboardingScreen() {
             </>
           ) : null}
 
-          {step === 5 ? <PlanSummary profile={draftProfile} /> : null}
+          {step === 5 ? (
+            <>
+              <StepTitle
+                title="Tailor your workouts"
+                subtitle="We automatically swap exercises and tune volume around your equipment, focus and any injuries."
+              />
+              <Field label="Where will you train?">
+                <SegmentedControl<TrainingEquipment>
+                  value={equipment}
+                  onChange={setEquipment}
+                  options={[
+                    { value: 'gym', label: 'Gym' },
+                    { value: 'home_dumbbells', label: 'Home' },
+                    { value: 'bodyweight', label: 'Bodyweight' },
+                  ]}
+                />
+              </Field>
+              <Field label="Days per week">
+                <SegmentedControl<'3' | '4'>
+                  value={String(daysPerWeek) as '3' | '4'}
+                  onChange={(v) => setDaysPerWeek(Number(v) as 3 | 4)}
+                  options={[
+                    { value: '3', label: '3 days · Full Body' },
+                    { value: '4', label: '4 days · Upper / Lower' },
+                  ]}
+                />
+              </Field>
+              <Field label="Physique focus">
+                <SegmentedControl<FocusArea>
+                  value={focusArea}
+                  onChange={setFocusArea}
+                  options={[
+                    { value: 'balanced', label: 'Balanced' },
+                    { value: 'glutes_legs', label: 'Glutes & Legs' },
+                    { value: 'upper_body', label: 'Upper' },
+                    { value: 'core_tone', label: 'Core' },
+                  ]}
+                />
+              </Field>
+              <Field label="Any injuries or sensitive joints? (optional)">
+                <View style={styles.chipRow}>
+                  {INJURY_OPTIONS.map((opt) => (
+                    <Chip
+                      key={opt.id}
+                      label={opt.label}
+                      selected={injuries.includes(opt.id)}
+                      onPress={() => toggleInjury(opt.id)}
+                    />
+                  ))}
+                </View>
+                <AppText variant="caption" color="textMuted">
+                  {injuries.length === 0
+                    ? 'None selected — full exercise library unlocked.'
+                    : `We'll swap high-stress moves for ${injuries.join(', ').replace(/_/g, ' ')}-friendly alternatives.`}
+                </AppText>
+              </Field>
+            </>
+          ) : null}
+
+          {step === 6 ? <PlanSummary profile={draftProfile} /> : null}
         </Animated.View>
       </Screen>
       <Confetti fireKey={confettiKey} />
@@ -423,7 +506,7 @@ function PlanSummary({ profile }: { profile: Profile }) {
 
       <Card variant="success">
         <AppText variant="bodyStrong" color="success">
-          Training plan: {WORKOUT_PLAN.length}-day Upper / Lower split
+          Training plan: {WORKOUT_PLAN.length}-day Upper / Lower split (a 3-day Full Body option is in Settings)
         </AppText>
         <AppText variant="label" color="textMuted" style={styles.mt4}>
           {WORKOUT_PLAN.map((d) => d.shortName).join(' · ')} — about 55 minutes each, with warm-ups, rest timers
@@ -465,6 +548,7 @@ const styles = StyleSheet.create({
   progressSeg: { flex: 1, height: 5, borderRadius: 3 },
   titleBlock: { gap: spacing.sm, marginBottom: spacing.xs },
   sectionGap: { marginTop: spacing.md },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   field: { gap: spacing.md },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md },
   footerRow: { flexDirection: 'row', gap: spacing.md },

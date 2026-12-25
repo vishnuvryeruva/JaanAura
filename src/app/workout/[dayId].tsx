@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, Clock, Flag, Play, Trash2 } from 'lucide-react-native';
+import { BatteryLow, ChevronLeft, Clock, Flag, Play, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -14,13 +14,15 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
+import { toast } from '@/components/ui/Toast';
 import { radius, spacing } from '@/constants/theme';
-import { getExercise, getWorkoutDay } from '@/data/workoutPlans';
-import { useNow } from '@/hooks/useDerived';
+import { findWorkoutDay, getExercise, getWorkoutDay } from '@/data/workoutPlans';
+import { useNow, usePlan, useReadiness } from '@/hooks/useDerived';
 import { useTheme } from '@/hooks/useTheme';
 import { confirm } from '@/lib/confirm';
 import { formatDuration } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
+import { exportWorkoutToWatch } from '@/lib/health';
 import { lastPerformance, sessionPRs, sessionVolume, completedSetCount } from '@/lib/workout';
 import { useFitnessStore } from '@/store/useFitnessStore';
 import { useRestTimer } from '@/store/useRestTimer';
@@ -29,7 +31,11 @@ export default function WorkoutSessionScreen() {
   const { dayId } = useLocalSearchParams<{ dayId: string }>();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const day = getWorkoutDay(dayId);
+  const plan = usePlan();
+  const day = getWorkoutDay(dayId, plan);
+  const readiness = useReadiness();
+  const lightenSession = useFitnessStore((s) => s.lightenSession);
+  const [lightened, setLightened] = useState(false);
 
   const activeSession = useFitnessStore((s) => s.activeSession);
   const history = useFitnessStore((s) => s.history);
@@ -67,7 +73,7 @@ export default function WorkoutSessionScreen() {
 
   const start = async () => {
     if (otherActive) {
-      const otherName = getWorkoutDay(otherActive.dayId)?.name ?? 'another workout';
+      const otherName = findWorkoutDay(otherActive.dayId, plan)?.name ?? 'another workout';
       const ok = await confirm({
         title: `${otherName} is still in progress`,
         message: `Discard it and start ${day.name} instead?`,
@@ -121,6 +127,7 @@ export default function WorkoutSessionScreen() {
     const saved = finishSession();
     stopTimer();
     if (!saved) return;
+    void exportWorkoutToWatch(saved);
     haptics.success();
     setSummary({
       dayName: day.name,
@@ -213,10 +220,36 @@ export default function WorkoutSessionScreen() {
           </Animated.View>
         ) : null}
 
+        {readiness?.band === 'recover' && !lightened ? (
+          <Card variant="primary" style={styles.otherActive}>
+            <View style={styles.readinessRow}>
+              <BatteryLow size={18} color={colors.primary} strokeWidth={2.4} />
+              <AppText variant="bodyStrong" color="primary" style={styles.flex}>
+                Readiness {readiness.score}/100 — go lighter today
+              </AppText>
+            </View>
+            <AppText variant="caption" color="textMuted">
+              Drop one set per exercise and stop 2–3 reps short of failure. You&apos;ll still keep your progress.
+            </AppText>
+            {active ? (
+              <Button
+                label="Lighten this session"
+                size="sm"
+                onPress={() => {
+                  const n = lightenSession();
+                  setLightened(true);
+                  haptics.success();
+                  toast(n > 0 ? `Removed ${n} set${n === 1 ? '' : 's'} — easy does it` : 'Already a light session');
+                }}
+              />
+            ) : null}
+          </Card>
+        ) : null}
+
         {otherActive ? (
           <Card variant="primary" style={styles.otherActive}>
             <AppText variant="bodyStrong" color="primary">
-              {getWorkoutDay(otherActive.dayId)?.name} is still in progress
+              {findWorkoutDay(otherActive.dayId, plan)?.name} is still in progress
             </AppText>
             <Button
               label="Resume it"
@@ -279,6 +312,7 @@ const styles = StyleSheet.create({
   intro: { gap: spacing.sm },
   dim: { opacity: 0.7 },
   otherActive: { gap: spacing.sm, alignItems: 'flex-start' },
+  readinessRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   footer: { paddingTop: spacing.sm },
   footerInner: { paddingHorizontal: spacing.xl },
 });

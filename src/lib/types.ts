@@ -4,6 +4,9 @@ export type Goal = 'fat_loss' | 'lean_toning' | 'muscle_gain';
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type MealType = 'breakfast' | 'lunch' | 'snacks' | 'dinner';
+export type InjuryArea = 'knees' | 'lower_back' | 'shoulders' | 'wrists' | 'neck';
+export type FocusArea = 'balanced' | 'glutes_legs' | 'upper_body' | 'core_tone';
+export type TrainingEquipment = 'gym' | 'home_dumbbells' | 'bodyweight';
 
 /** Local calendar day in `YYYY-MM-DD` form. */
 export type DateKey = string;
@@ -19,6 +22,10 @@ export interface Profile {
   activityLevel: ActivityLevel;
   goal: Goal;
   diet: Diet;
+  injuries?: InjuryArea[];
+  focusArea?: FocusArea;
+  equipment?: TrainingEquipment;
+  daysPerWeek?: 3 | 4;
   createdAt: string;
 }
 
@@ -32,6 +39,40 @@ export interface Settings {
   giftFrom: string;
   /** kcal added to (or removed from) the calculated target by weekly check-ins. */
   calorieAdjustment: number;
+  cycleTracking: boolean;
+  cycleLengthDays: number;
+  aiModel: string;
+  /** OpenAI-compatible base URL; point at your own proxy to keep the key off the phone. */
+  aiBaseUrl: string;
+}
+
+export interface Readiness {
+  sleepHours: number;
+  /** 1 (drained) – 5 (buzzing). */
+  energy: number;
+  /** 1 (fresh) – 5 (very sore). */
+  soreness: number;
+  /** 1 (calm) – 5 (very stressed). */
+  stress: number;
+}
+
+export interface MeasurementEntry {
+  id: string;
+  date: DateKey;
+  waistCm?: number;
+  hipsCm?: number;
+  thighCm?: number;
+  armCm?: number;
+}
+
+export interface CoachMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  /** Human-readable list of changes the coach made in the app this turn. */
+  actions?: string[];
+  error?: boolean;
+  createdAt: string;
 }
 
 export type FoodCategory =

@@ -4,7 +4,7 @@
  * Everything here can also be edited later in Settings → Birthday surprise.
  */
 export const GIFT_CONFIG = {
-  enabled: true,
+  enabled: false,
   note:
     'Happy Birthday! This little app is my gift to you — a coach that cheers for you every single day. ' +
     'Every rep, every glass of water and every plate of dal counts. ' +

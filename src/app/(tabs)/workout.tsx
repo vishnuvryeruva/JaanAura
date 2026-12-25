@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BookOpen, CheckCircle2, ChevronDown, ChevronRight, Clock, Play, Trash2, Trophy } from 'lucide-react-native';
+import { BookOpen, CheckCircle2, ChevronDown, ChevronRight, Clock, Play, Sparkles, Trash2, Trophy } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
@@ -11,8 +11,8 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Screen } from '@/components/ui/Screen';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { radius, spacing } from '@/constants/theme';
-import { getExercise, getWorkoutDay, TRAINING_PRINCIPLES, WORKOUT_PLAN } from '@/data/workoutPlans';
-import { useNow } from '@/hooks/useDerived';
+import { findWorkoutDay, getExercise, PROGRAMS, TRAINING_PRINCIPLES } from '@/data/workoutPlans';
+import { useNow, usePlan } from '@/hooks/useDerived';
 import { useTheme } from '@/hooks/useTheme';
 import { confirm } from '@/lib/confirm';
 import { haptics } from '@/lib/haptics';
@@ -31,15 +31,18 @@ export default function WorkoutScreen() {
   const startSession = useFitnessStore((s) => s.startSession);
   const [showPrinciples, setShowPrinciples] = useState(false);
   const now = useNow(1000, activeSession !== null);
+  const plan = usePlan();
+  const program = PROGRAMS[useFitnessStore((s) => s.programId)];
+  const isCustom = useFitnessStore((s) => s.customPlan !== null);
 
-  const next = nextWorkoutDay(history);
+  const next = nextWorkoutDay(history, plan);
   const thisWeek = sessionsThisWeek(history, today);
   const weekStart = startOfWeek(today);
   const weekDays = WEEK_LABELS.map((label, i) => {
     const date = addDays(weekStart, i);
     return { label, date, done: history.some((s) => s.date === date), isToday: date === today };
   });
-  const activeDay = activeSession ? getWorkoutDay(activeSession.dayId) : undefined;
+  const activeDay = activeSession ? findWorkoutDay(activeSession.dayId, plan) : undefined;
   const open = (dayId: string) => router.push({ pathname: '/workout/[dayId]', params: { dayId } });
 
   return (
@@ -47,9 +50,19 @@ export default function WorkoutScreen() {
       <Animated.View entering={FadeInDown.duration(400)}>
         <AppText variant="display">Training</AppText>
         <AppText variant="body" color="textMuted">
-          4-day Upper / Lower split · progressive overload
+          {plan.length}-day {program.name} split{isCustom ? ' · personalised' : ''} · progressive overload
         </AppText>
       </Animated.View>
+
+      <PressableScale onPress={() => router.push('/coach')} haptic="selection" scaleTo={0.99}>
+        <Card variant="primary" style={styles.coachCard}>
+          <Sparkles size={18} color={colors.primary} strokeWidth={2.4} />
+          <AppText variant="label" style={styles.flex}>
+            Ask Aura to swap exercises, reorder a day, switch to a 3-day plan or go home-workout mode.
+          </AppText>
+          <ChevronRight size={16} color={colors.primary} />
+        </Card>
+      </PressableScale>
 
       {activeSession && activeDay ? (
         <Animated.View entering={FadeIn}>
@@ -75,8 +88,8 @@ export default function WorkoutScreen() {
         <Card style={styles.week}>
           <View style={styles.rowBetween}>
             <AppText variant="heading">This week</AppText>
-            <AppText variant="label" color={thisWeek.length >= 4 ? 'success' : 'textMuted'}>
-              {Math.min(thisWeek.length, 4)} of 4 workouts
+            <AppText variant="label" color={thisWeek.length >= plan.length ? 'success' : 'textMuted'}>
+              {Math.min(thisWeek.length, plan.length)} of {plan.length} workouts
             </AppText>
           </View>
           <View style={styles.weekRow}>
@@ -128,7 +141,7 @@ export default function WorkoutScreen() {
       ) : null}
 
       <SectionHeader title="Your weekly split" subtitle="Tap a day to view exercises or start it" />
-      {WORKOUT_PLAN.map((day, i) => {
+      {plan.map((day, i) => {
         const last = history.find((s) => s.dayId === day.id);
         const names = day.slots.map((s) => getExercise(s.primaryId).name);
         return (
@@ -193,7 +206,7 @@ export default function WorkoutScreen() {
         <>
           <SectionHeader title="Recent workouts" subtitle={`${history.length} completed in total`} />
           {history.slice(0, 6).map((session) => {
-            const day = getWorkoutDay(session.dayId);
+            const day = findWorkoutDay(session.dayId, plan);
             const prs = sessionPRs(session, history).length;
             const minutes = session.finishedAt
               ? Math.round((new Date(session.finishedAt).getTime() - new Date(session.startedAt).getTime()) / 60000)
@@ -254,6 +267,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   liveCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  coachCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
   liveDot: { width: 10, height: 10, borderRadius: 5 },
   week: { gap: spacing.md },
   weekRow: { flexDirection: 'row', justifyContent: 'space-between' },

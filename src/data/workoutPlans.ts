@@ -700,6 +700,74 @@ export const EXERCISES: Record<string, Exercise> = {
     scienceTip:
       'Trains the core to resist movement — exactly what it does when you squat, deadlift, or carry groceries.',
   },
+  'glute-bridge': {
+    id: 'glute-bridge',
+    name: 'Glute Bridge',
+    muscles: ['Glutes', 'Hamstrings'],
+    equipment: 'bodyweight',
+    bodyweight: true,
+    formCues: [
+      'Lie on your back, feet flat and hip-width apart, heels close to your hips.',
+      'Tuck your ribs down and drive your hips up by squeezing your glutes.',
+      'Pause for 2 seconds at the top; add a dumbbell on your hips when it gets easy.',
+    ],
+    scienceTip:
+      'A floor-based hip thrust. Glute activation peaks at full hip extension, so the top pause matters more than the load while you build up.',
+  },
+  'cable-pull-through': {
+    id: 'cable-pull-through',
+    name: 'Cable Pull-Through',
+    muscles: ['Glutes', 'Hamstrings'],
+    equipment: 'cable',
+    formCues: [
+      'Face away from a low pulley with the rope between your legs.',
+      'Hinge back with soft knees until you feel a hamstring stretch.',
+      'Snap your hips forward and squeeze your glutes to stand tall.',
+    ],
+    scienceTip:
+      'Teaches the hip hinge with almost no lower-back load, and the cable keeps tension on the glutes all the way to lockout.',
+  },
+  'walking-lunge': {
+    id: 'walking-lunge',
+    name: 'Dumbbell Walking Lunge',
+    muscles: ['Glutes', 'Quads', 'Adductors'],
+    equipment: 'dumbbell',
+    perSide: true,
+    formCues: [
+      'Take long strides and lower your back knee toward the floor.',
+      'Lean your torso slightly forward to bias the glutes.',
+      'Push through the front heel into the next step.',
+    ],
+    scienceTip:
+      'Long strides put the glutes under a deep stretch. Lunges were shown to grow the glutes comparably to squats while needing much lighter weights.',
+  },
+  'hack-squat': {
+    id: 'hack-squat',
+    name: 'Hack Squat',
+    muscles: ['Quads', 'Glutes'],
+    equipment: 'machine',
+    formCues: [
+      'Back flat on the pad, feet shoulder-width in the middle of the platform.',
+      'Lower until your thighs pass parallel, knees tracking over toes.',
+      'Drive up through your whole foot without locking out hard.',
+    ],
+    scienceTip:
+      'The machine supports your back so you can push your legs close to failure safely. Deep knee bends train the quads at long lengths, which drives growth.',
+  },
+  'pallof-press': {
+    id: 'pallof-press',
+    name: 'Pallof Press',
+    muscles: ['Obliques', 'Deep core'],
+    equipment: 'cable',
+    perSide: true,
+    formCues: [
+      'Stand side-on to a cable or band at chest height.',
+      'Press the handle straight out and resist being twisted.',
+      'Hold for 2 seconds, then bring it back to your chest.',
+    ],
+    scienceTip:
+      'An anti-rotation drill: the core\u2019s main job in lifting is to resist twisting, which protects the spine and builds a strong, tight waist.',
+  },
 };
 
 export const WORKOUT_PLAN: WorkoutDay[] = [
@@ -793,18 +861,111 @@ export const TRAINING_PRINCIPLES = [
   },
 ];
 
+export const FULL_BODY_PLAN: WorkoutDay[] = [
+  {
+    id: 'full-a',
+    name: 'Full Body A',
+    shortName: 'Full A',
+    focus: 'Glutes, back & chest',
+    description: 'Hip thrust and pulldown lead the way, with a press, a hinge and side delts.',
+    estimatedMinutes: 55,
+    suggestedWeekday: 'Mon',
+    slots: [
+      { id: 'fa-1', primaryId: 'hip-thrust', alternativeId: 'db-hip-thrust', warmupSets: 2, workingSets: 3, repRange: [8, 12], restSeconds: 150, rir: '1–2' },
+      { id: 'fa-2', primaryId: 'lat-pulldown', alternativeId: 'band-pulldown', warmupSets: 1, workingSets: 3, repRange: [8, 12], restSeconds: 120, rir: '1–2' },
+      { id: 'fa-3', primaryId: 'hack-squat', alternativeId: 'goblet-squat', warmupSets: 1, workingSets: 3, repRange: [10, 12], restSeconds: 120, rir: '1–2' },
+      { id: 'fa-4', primaryId: 'incline-db-press', alternativeId: 'decline-pushup', warmupSets: 0, workingSets: 3, repRange: [8, 12], restSeconds: 90, rir: '1–2' },
+      { id: 'fa-5', primaryId: 'cable-lateral-raise', alternativeId: 'db-lateral-raise', warmupSets: 0, workingSets: 2, repRange: [12, 15], restSeconds: 60, rir: '0–1' },
+    ],
+  },
+  {
+    id: 'full-b',
+    name: 'Full Body B',
+    shortName: 'Full B',
+    focus: 'Hamstrings, shoulders & rows',
+    description: 'RDLs and split squats for the lower body, overhead press and rows up top.',
+    estimatedMinutes: 55,
+    suggestedWeekday: 'Wed',
+    slots: [
+      { id: 'fb-1', primaryId: 'rdl', alternativeId: 'db-rdl', warmupSets: 2, workingSets: 3, repRange: [8, 10], restSeconds: 150, rir: '2' },
+      { id: 'fb-2', primaryId: 'machine-shoulder-press', alternativeId: 'db-shoulder-press', warmupSets: 1, workingSets: 3, repRange: [8, 12], restSeconds: 120, rir: '1–2' },
+      { id: 'fb-3', primaryId: 'bulgarian-split-squat', alternativeId: 'db-step-up', warmupSets: 0, workingSets: 3, repRange: [8, 12], restSeconds: 90, rir: '1–2', perSide: true },
+      { id: 'fb-4', primaryId: 'cable-row', alternativeId: 'db-row', warmupSets: 0, workingSets: 3, repRange: [10, 12], restSeconds: 90, rir: '1–2' },
+      { id: 'fb-5', primaryId: 'hip-abduction', alternativeId: 'band-abduction', warmupSets: 0, workingSets: 2, repRange: [15, 20], restSeconds: 60, rir: '0–1' },
+    ],
+  },
+  {
+    id: 'full-c',
+    name: 'Full Body C',
+    shortName: 'Full C',
+    focus: 'Quads, glutes, arms & core',
+    description: 'Leg press and lunges, pull-ups, then arms and an anti-rotation core finisher.',
+    estimatedMinutes: 55,
+    suggestedWeekday: 'Fri',
+    slots: [
+      { id: 'fc-1', primaryId: 'leg-press', alternativeId: 'walking-lunge', warmupSets: 2, workingSets: 3, repRange: [10, 12], restSeconds: 120, rir: '1–2' },
+      { id: 'fc-2', primaryId: 'assisted-pullup', alternativeId: 'db-pullover', warmupSets: 1, workingSets: 3, repRange: [6, 10], restSeconds: 120, rir: '1–2' },
+      { id: 'fc-3', primaryId: 'cable-pull-through', alternativeId: 'glute-bridge', warmupSets: 0, workingSets: 3, repRange: [12, 15], restSeconds: 90, rir: '1–2' },
+      { id: 'fc-4', primaryId: 'rope-pushdown', alternativeId: 'overhead-db-extension', warmupSets: 0, workingSets: 2, repRange: [10, 15], restSeconds: 60, rir: '0–1' },
+      { id: 'fc-5', primaryId: 'cable-curl', alternativeId: 'db-curl', warmupSets: 0, workingSets: 2, repRange: [10, 15], restSeconds: 60, rir: '0–1' },
+      { id: 'fc-6', primaryId: 'pallof-press', alternativeId: 'dead-bug', warmupSets: 0, workingSets: 2, repRange: [10, 12], restSeconds: 60, rir: '1–2', perSide: true },
+    ],
+  },
+];
+
+export type ProgramId = 'upper_lower_4' | 'full_body_3';
+
+export interface Program {
+  id: ProgramId;
+  name: string;
+  daysPerWeek: number;
+  description: string;
+  days: WorkoutDay[];
+}
+
+export const PROGRAMS: Record<ProgramId, Program> = {
+  upper_lower_4: {
+    id: 'upper_lower_4',
+    name: 'Upper / Lower',
+    daysPerWeek: 4,
+    description: '4 days a week. Each muscle is trained twice weekly with glute-focused lower days.',
+    days: WORKOUT_PLAN,
+  },
+  full_body_3: {
+    id: 'full_body_3',
+    name: 'Full Body',
+    daysPerWeek: 3,
+    description: '3 days a week for busy schedules. Still hits every muscle about twice a week.',
+    days: FULL_BODY_PLAN,
+  },
+};
+
+export function resolvePlan(programId: ProgramId, customPlan: WorkoutDay[] | null): WorkoutDay[] {
+  return customPlan ?? PROGRAMS[programId]?.days ?? WORKOUT_PLAN;
+}
+
 export function getExercise(id: string): Exercise {
   const exercise = EXERCISES[id];
   if (!exercise) throw new Error(`Unknown exercise: ${id}`);
   return exercise;
 }
 
-export function getWorkoutDay(id: string): WorkoutDay | undefined {
-  return WORKOUT_PLAN.find((d) => d.id === id);
+export function getWorkoutDay(id: string, plan: WorkoutDay[] = WORKOUT_PLAN): WorkoutDay | undefined {
+  return plan.find((d) => d.id === id);
 }
 
-export function getSlot(slotId: string): ExerciseSlot | undefined {
-  for (const day of WORKOUT_PLAN) {
+/** Looks a day up in the active plan first, then in every preset (for old history entries). */
+export function findWorkoutDay(id: string, plan: WorkoutDay[]): WorkoutDay | undefined {
+  return (
+    getWorkoutDay(id, plan) ??
+    Object.values(PROGRAMS)
+      .flatMap((p) => p.days)
+      .find((d) => d.id === id)
+  );
+}
+
+export function getSlot(slotId: string, plan: WorkoutDay[] = WORKOUT_PLAN): ExerciseSlot | undefined {
+  for (const day of plan) {
     const slot = day.slots.find((s) => s.id === slotId);
     if (slot) return slot;
   }

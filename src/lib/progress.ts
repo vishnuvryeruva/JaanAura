@@ -144,6 +144,26 @@ function judge(goal: Goal, rate: number, prevRate: number | null): Verdict {
 }
 
 /**
+ * Premenstrual water retention can hide a week of fat loss, so a stall during
+ * that window shouldn't trigger a calorie cut.
+ */
+export function withCycleContext<T extends Verdict>(result: T, waterRetentionLikely: boolean): T {
+  if (!waterRetentionLikely || result.status === 'insufficient_data' || result.status === 'goal_reached') return result;
+  const note =
+    ' Cycle note: you\u2019re in the days around your period, when water retention commonly adds 0.5–2 kg on the scale.';
+  if (result.suggestedAdjustmentKcal < 0) {
+    return {
+      ...result,
+      status: 'too_slow',
+      title: 'Holding steady this week',
+      message: `The trend looks flat, but it\u2019s the premenstrual/period window, so we\u2019re not cutting calories yet.${note} Check in again next week.`,
+      suggestedAdjustmentKcal: 0,
+    };
+  }
+  return { ...result, message: result.message + note };
+}
+
+/**
  * Weekly check-in in the style of evidence-based coaching apps: compare this
  * week's average to last week's, judge the rate against the goal, and only
  * change calories after a two-week stall to avoid chasing water weight.

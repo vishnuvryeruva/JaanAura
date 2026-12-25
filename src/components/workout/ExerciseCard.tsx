@@ -1,4 +1,5 @@
-import { ArrowLeftRight, ChevronDown, Lightbulb, Minus, Plus, Timer, TrendingUp } from 'lucide-react-native';
+import * as WebBrowser from 'expo-web-browser';
+import { ArrowLeftRight, ChevronDown, Lightbulb, Minus, PlayCircle, Plus, Timer, TrendingUp } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
@@ -222,6 +223,20 @@ export function ExerciseCard({ index, slot, usingAlternative, sessionExercise, l
             <AppText variant="caption" color="textMuted">
               Swap option: {alternative.name} ({EQUIPMENT_LABEL[alternative.equipment].toLowerCase()})
             </AppText>
+            <Pressable
+              onPress={() =>
+                WebBrowser.openBrowserAsync(
+                  `https://www.youtube.com/results?search_query=${encodeURIComponent(`${exercise.name} proper form`)}`,
+                )
+              }
+              hitSlop={8}
+              accessibilityRole="link"
+              style={styles.footerBtn}>
+              <PlayCircle size={16} color={colors.primary} strokeWidth={2.4} />
+              <AppText variant="label" color="primary">
+                Watch form demos
+              </AppText>
+            </Pressable>
           </Animated.View>
         ) : null}
       </Card>

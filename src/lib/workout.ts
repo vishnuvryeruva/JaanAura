@@ -99,6 +99,21 @@ export function buildSessionExercise(slot: ExerciseSlot, useAlternative: boolean
   };
 }
 
+/** Hard working sets per muscle group over the last 7 days (primary muscle only). */
+export function weeklySetsByMuscle(history: WorkoutSession[], today: DateKey): { muscle: string; sets: number }[] {
+  const from = addDays(today, -6);
+  const counts = new Map<string, number>();
+  for (const session of history) {
+    if (session.date < from || session.date > today) continue;
+    for (const ex of session.exercises) {
+      const muscle = EXERCISES[ex.exerciseId]?.muscles[0];
+      if (!muscle) continue;
+      counts.set(muscle, (counts.get(muscle) ?? 0) + completedWorkingSets(ex).length);
+    }
+  }
+  return [...counts.entries()].map(([muscle, sets]) => ({ muscle, sets })).sort((a, b) => b.sets - a.sets);
+}
+
 export function sessionVolume(session: WorkoutSession): number {
   return session.exercises.reduce(
     (sum, ex) => sum + completedWorkingSets(ex).reduce((s, set) => s + set.weightKg * set.reps, 0),
@@ -129,11 +144,11 @@ export function sessionPRs(session: WorkoutSession, history: WorkoutSession[]): 
   });
 }
 
-export function nextWorkoutDay(history: WorkoutSession[]): WorkoutDay {
+export function nextWorkoutDay(history: WorkoutSession[], plan: WorkoutDay[] = WORKOUT_PLAN): WorkoutDay {
   const last = history[0];
-  if (!last) return WORKOUT_PLAN[0];
-  const idx = WORKOUT_PLAN.findIndex((d) => d.id === last.dayId);
-  return WORKOUT_PLAN[(idx + 1) % WORKOUT_PLAN.length];
+  if (!last) return plan[0];
+  const idx = plan.findIndex((d) => d.id === last.dayId);
+  return plan[(idx + 1) % plan.length];
 }
 
 export function sessionsThisWeek(history: WorkoutSession[], today: DateKey): WorkoutSession[] {

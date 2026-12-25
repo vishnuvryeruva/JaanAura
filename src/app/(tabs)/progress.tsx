@@ -7,6 +7,7 @@ import {
   Lock,
   Medal,
   Plus,
+  Ruler,
   Scale,
   Trash2,
   TrendingDown,
@@ -30,7 +31,7 @@ import { spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { addDays, daysBetween, formatShort, relativeDayLabel, todayKey } from '@/lib/dates';
 import { latestTrendWeight, sortWeights, withMovingAverage } from '@/lib/progress';
-import { formatSet, formatWeight, sessionPRs, sessionVolume, topLifts, weekStreak } from '@/lib/workout';
+import { formatSet, formatWeight, sessionPRs, sessionVolume, topLifts, weeklySetsByMuscle, weekStreak } from '@/lib/workout';
 import { useFitnessStore } from '@/store/useFitnessStore';
 
 type Range = '14' | '30' | '90' | 'all';
@@ -75,6 +76,7 @@ export default function ProgressScreen() {
     lastMonth: history.filter((s) => s.date > monthAgo).length,
     streak: weekStreak(history, today),
     lifts: topLifts(history),
+    muscleSets: weeklySetsByMuscle(history, today),
   };
 
   const startCheckIn = () => {
@@ -166,6 +168,8 @@ export default function ProgressScreen() {
         </Card>
       ) : null}
 
+      <MeasurementsCard />
+
       <SectionHeader title="Weekly coach check-in" subtitle="Compares weekly averages to adjust your plan" />
       <Animated.View entering={FadeInDown.delay(180).duration(400)}>
         <Card variant="ink" style={styles.gap}>
@@ -223,6 +227,33 @@ export default function ProgressScreen() {
         <StatTile label="Total volume" value={`${Math.round(stats.volume / 1000 * 10) / 10} t`} hint="tonnes lifted" />
         <StatTile label="Personal records" value={String(stats.prCount)} icon={Trophy} />
       </View>
+
+      {stats.muscleSets.length > 0 ? (
+        <Card style={styles.gap}>
+          <View>
+            <AppText variant="heading">Sets per muscle · last 7 days</AppText>
+            <AppText variant="caption" color="textMuted">
+              Research sweet spot for growth: roughly 10–20 hard sets per muscle each week.
+            </AppText>
+          </View>
+          {stats.muscleSets.slice(0, 8).map((m) => {
+            const tone = m.sets >= 10 ? colors.success : m.sets >= 6 ? colors.warning : colors.textFaint;
+            return (
+              <View key={m.muscle} style={styles.gapXs}>
+                <View style={styles.rowBetween}>
+                  <AppText variant="label">{m.muscle}</AppText>
+                  <AppText variant="label" color={tone}>
+                    {m.sets} sets
+                  </AppText>
+                </View>
+                <View style={[styles.track, { backgroundColor: colors.surfaceAlt }]}>
+                  <View style={[styles.fill, { width: `${Math.min(100, (m.sets / 20) * 100)}%`, backgroundColor: tone }]} />
+                </View>
+              </View>
+            );
+          })}
+        </Card>
+      ) : null}
 
       <Card style={styles.gap}>
         <AppText variant="label" color="textMuted">
@@ -297,6 +328,85 @@ export default function ProgressScreen() {
   );
 }
 
+const MEASURES = [
+  { key: 'waistCm', label: 'Waist', goodWhenDown: true },
+  { key: 'hipsCm', label: 'Hips', goodWhenDown: false },
+  { key: 'thighCm', label: 'Thigh', goodWhenDown: false },
+  { key: 'armCm', label: 'Arm', goodWhenDown: false },
+] as const;
+
+function MeasurementsCard() {
+  const { colors } = useTheme();
+  const measurements = useFitnessStore((s) => s.measurements);
+  const sex = useFitnessStore((s) => s.profile?.sex);
+  const deleteMeasurement = useFitnessStore((s) => s.deleteMeasurement);
+  const first = measurements[0];
+  const latest = measurements.at(-1);
+  const whr = latest?.waistCm && latest.hipsCm ? latest.waistCm / latest.hipsCm : null;
+  const whrLimit = sex === 'male' ? 0.9 : 0.85;
+  const whrGroup = sex === 'male' ? 'men' : 'women';
+
+  return (
+    <Card style={styles.gap}>
+      <View style={styles.rowBetween}>
+        <View style={styles.rowCenter}>
+          <Ruler size={18} color={colors.primary} strokeWidth={2.2} />
+          <AppText variant="heading">Measurements</AppText>
+        </View>
+        <Button label="Measure" icon={Plus} size="sm" onPress={() => router.push('/measure')} />
+      </View>
+      {!latest ? (
+        <AppText variant="body" color="textMuted">
+          The scale can&apos;t see fat loss and muscle gain happening together. Measure waist and hips every few weeks to
+          see your shape change.
+        </AppText>
+      ) : (
+        <>
+          <View style={styles.statGrid}>
+            {MEASURES.map((m) => {
+              const now = latest[m.key];
+              if (now === undefined) return null;
+              const start = first?.[m.key];
+              const diff = start !== undefined && first !== latest ? now - start : null;
+              const good = diff !== null && diff !== 0 ? (diff < 0) === m.goodWhenDown : undefined;
+              return (
+                <View key={m.key} style={[styles.measureTile, { backgroundColor: colors.surfaceAlt }]}>
+                  <AppText variant="caption" color="textMuted">
+                    {m.label}
+                  </AppText>
+                  <AppText variant="stat">{now} cm</AppText>
+                  {diff !== null ? (
+                    <AppText variant="caption" weight="700" color={good === undefined ? 'textFaint' : good ? 'success' : 'warning'}>
+                      {diff > 0 ? '+' : ''}
+                      {diff.toFixed(1)} cm since {formatShort(first!.date)}
+                    </AppText>
+                  ) : null}
+                </View>
+              );
+            })}
+          </View>
+          {whr !== null ? (
+            <AppText variant="caption" color="textMuted">
+              Waist-to-hip ratio {whr.toFixed(2)} ·{' '}
+              {whr < whrLimit
+                ? `below the WHO risk threshold of ${whrLimit.toFixed(2)} for ${whrGroup}`
+                : `at or above the WHO ${whrLimit.toFixed(2)} threshold for ${whrGroup}; lifting and a modest deficit help bring it down`}
+            </AppText>
+          ) : null}
+          <View style={styles.rowBetween}>
+            <AppText variant="caption" color="textFaint">
+              Last measured {relativeDayLabel(latest.date).toLowerCase()}
+            </AppText>
+            <Pressable hitSlop={10} onPress={() => deleteMeasurement(latest.id)} accessibilityLabel="Delete latest measurement">
+              <Trash2 size={14} color={colors.textFaint} />
+            </Pressable>
+          </View>
+        </>
+      )}
+    </Card>
+  );
+}
+
 function StatTile({
   label,
   value,
@@ -355,4 +465,8 @@ const styles = StyleSheet.create({
   liftRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
   rank: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   alignEnd: { alignItems: 'flex-end' },
+  gapXs: { gap: 4 },
+  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  fill: { height: 6, borderRadius: 3 },
+  measureTile: { flexGrow: 1, flexBasis: '45%', gap: 2, padding: spacing.md, borderRadius: 14 },
 });
