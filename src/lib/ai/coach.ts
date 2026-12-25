@@ -1,3 +1,4 @@
+import { supabase } from '@/lib/supabase';
 import type { CoachMessage } from '@/lib/types';
 import { useFitnessStore } from '@/store/useFitnessStore';
 import { buildSystemPrompt } from './context';
@@ -79,8 +80,12 @@ async function callModel(messages: ApiMessage[], apiKey: string): Promise<ApiMes
 export async function runCoachTurn(history: CoachMessage[], userText: string): Promise<CoachReply> {
   const { aiBaseUrl } = useFitnessStore.getState().settings;
   const isProxy = !aiBaseUrl.includes('api.openai.com');
-  const apiKey = (await getApiKey()) ?? (isProxy ? 'proxy' : null);
-  if (!apiKey) throw new CoachError('Add an API key in Settings → AI coach to start chatting.', 'no_key');
+  let token = await getApiKey();
+  if (!token && isProxy) {
+    const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+    token = session?.access_token ?? 'proxy';
+  }
+  if (!token) throw new CoachError('Add an API key in Settings → AI coach to start chatting.', 'no_key');
 
   const messages: ApiMessage[] = [
     { role: 'system', content: buildSystemPrompt(useFitnessStore.getState()) },
@@ -101,7 +106,7 @@ export async function runCoachTurn(history: CoachMessage[], userText: string): P
 
   const actions: string[] = [];
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-    const reply = await callModel(messages, apiKey);
+    const reply = await callModel(messages, token);
     messages.push(reply);
     if (!reply.tool_calls?.length) return { text: reply.content?.trim() || 'Done!', actions };
 

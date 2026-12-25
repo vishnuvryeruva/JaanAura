@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { Cake, ChevronLeft, ChevronRight, Cloud, Eye, Moon, RotateCcw, Sparkles, Trash2, User, Watch, X } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
@@ -437,6 +437,7 @@ function WatchSyncSection() {
         </View>
       ) : null}
       <Button label={busy ? 'Syncing…' : 'Connect & sync watch'} icon={Watch} variant="secondary" onPress={sync} disabled={busy} />
+      <Button label="How we use health data" variant="ghost" size="sm" onPress={() => router.push('/health-privacy' as Href)} />
     </Section>
   );
 }

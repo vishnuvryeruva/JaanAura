@@ -53,6 +53,7 @@ export default function RootLayout() {
           <Stack.Screen name="settings" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="account" />
+          <Stack.Screen name="health-privacy" />
           <Stack.Screen name="coach" />
           <Stack.Screen
             name="measure"
