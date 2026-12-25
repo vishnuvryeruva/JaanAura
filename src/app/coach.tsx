@@ -42,6 +42,7 @@ export default function CoachScreen() {
   const name = useFitnessStore((s) => s.profile?.name);
   const messages = useFitnessStore((s) => s.coachMessages);
   const memory = useFitnessStore((s) => s.coachMemory);
+  const aiBaseUrl = useFitnessStore((s) => s.settings.aiBaseUrl);
   const addMessage = useFitnessStore((s) => s.addCoachMessage);
   const clearChat = useFitnessStore((s) => s.clearCoachChat);
   const [input, setInput] = useState('');
@@ -51,8 +52,9 @@ export default function CoachScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      getApiKey().then((k) => setHasKey(Boolean(k)));
-    }, []),
+      const usingProxy = !aiBaseUrl.includes('api.openai.com');
+      getApiKey().then((k) => setHasKey(Boolean(k) || usingProxy));
+    }, [aiBaseUrl]),
   );
 
   const send = async (raw: string) => {
